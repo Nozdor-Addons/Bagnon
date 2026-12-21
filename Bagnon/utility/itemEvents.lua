@@ -48,6 +48,11 @@ local function ToIndex(bag, slot)
 	return (bag < 0 and bag*100 - slot) or bag*100 + slot
 end
 
+--сумка для реагентов (NOZDOR), если клиент её знает
+local function GetReagentBag()
+	return IsReagentBagSupported and IsReagentBagSupported() and REAGENTBAG_CONTAINER or nil
+end
+
 local function GetBagSize(bag)
 	return (bag == KEYRING_CONTAINER and GetKeyRingSize()) or GetContainerNumSlots(bag)
 end
@@ -196,6 +201,9 @@ function BagEvents:UpdateBagSizes()
 			self:UpdateBagSize(bag)
 		end
 	end
+	if GetReagentBag() then
+		self:UpdateBagSize(GetReagentBag())
+	end
 	self:UpdateBagSize(KEYRING_CONTAINER)
 end
 
@@ -208,6 +216,9 @@ function BagEvents:UpdateBagTypes()
 		for bag = 1, NUM_BAG_SLOTS do
 			self:UpdateBagType(bag)
 		end
+	end
+	if GetReagentBag() then
+		self:UpdateBagType(GetReagentBag())
 	end
 end
 
@@ -265,6 +276,9 @@ function BagEvents:BAG_UPDATE_COOLDOWN(...)
 		
 	for bag = 1, NUM_BAG_SLOTS do
 		self:UpdateCooldowns(bag)
+	end
+	if GetReagentBag() then
+		self:UpdateCooldowns(GetReagentBag())
 	end
 end
 

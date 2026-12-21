@@ -280,6 +280,8 @@ function Bag:UpdateCachedBagTooltip()
 
 	if link then
 		GameTooltip:SetHyperlink(link)
+	elseif self:IsReagentBag() then
+		self:SetReagentBagTooltip()
 	elseif self:IsPurchasable() then
 		GameTooltip:SetText(BANK_BAG_PURCHASE, 1, 1, 1)
 	elseif self:IsBankBagSlot() then
@@ -295,9 +297,19 @@ function Bag:UpdateBagTooltip()
 			GameTooltip:SetText(BANK_BAG_PURCHASE, 1, 1, 1)
 			GameTooltip:AddLine(L.TipPurchaseBag)
 			SetTooltipMoney(GameTooltip, GetBankSlotCost(GetNumBankSlots()))
+		elseif self:IsReagentBag() then
+			self:SetReagentBagTooltip()
 		else
 			GameTooltip:SetText(EQUIP_CONTAINER, 1, 1, 1)
 		end
+	end
+end
+
+--пустая ячейка сумки для реагентов — подсказка как у стоковой кнопки
+function Bag:SetReagentBagTooltip()
+	GameTooltip:SetText(REAGENTBAG_EQUIP_TEXT or EQUIP_CONTAINER, 1, 1, 1)
+	if REAGENTBAG_EQUIP_HINT then
+		GameTooltip:AddLine(REAGENTBAG_EQUIP_HINT, nil, nil, nil, 1)
 	end
 end
 
@@ -346,7 +358,11 @@ function Bag:UpdateSlotInfo()
 	else
 		self.hasItem = nil
 
-		SetItemButtonTexture(self, [[Interface\PaperDoll\UI-PaperDoll-Slot-Bag]])
+		if self:IsReagentBag() then
+			SetItemButtonTexture(self, [[Interface\ContainerFrame\UI-PaperDoll-Slot-ReagentBag]])
+		else
+			SetItemButtonTexture(self, [[Interface\PaperDoll\UI-PaperDoll-Slot-Bag]])
+		end
 
 		--color red if the bag can be purchased
 		if self:IsPurchasable() then
@@ -460,6 +476,10 @@ function Bag:IsKeyRing()
 end
 
 --returns true if the given bag slot is an inventory bag slot
+function Bag:IsReagentBag()
+	return Bagnon.BagSlotInfo:IsReagentBag(self:GetID())
+end
+
 function Bag:IsInventoryBagSlot()
 	return Bagnon.BagSlotInfo:IsBackpackBag(self:GetID())
 end
