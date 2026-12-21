@@ -10,6 +10,17 @@ Bagnon.BagSlotInfo = BagSlotInfo
 
 --[[ Slot Info ]]--
 
+--сумка для реагентов (5-я ячейка сумки, NOZDOR): контейнер REAGENTBAG_CONTAINER,
+--если клиент его знает; иначе nil
+function BagSlotInfo:GetReagentBag()
+	return IsReagentBagSupported and IsReagentBagSupported() and REAGENTBAG_CONTAINER or nil
+end
+
+--returns true if the given bagSlot is the reagent bag
+function BagSlotInfo:IsReagentBag(bagSlot)
+	return bagSlot ~= nil and bagSlot == self:GetReagentBag()
+end
+
 --returns true if the given bagSlot is a purchasable bank slot
 function BagSlotInfo:IsBankBag(bagSlot)
 	return bagSlot > NUM_BAG_SLOTS and bagSlot < (NUM_BAG_SLOTS + NUM_BANKBAGSLOTS + 1)
@@ -27,7 +38,7 @@ end
 
 --returns true if the given bagSlot is an optional inventory bag slot
 function BagSlotInfo:IsBackpackBag(bagSlot)
-	return bagSlot > 0 and bagSlot < (NUM_BAG_SLOTS + 1)
+	return (bagSlot > 0 and bagSlot < (NUM_BAG_SLOTS + 1)) or self:IsReagentBag(bagSlot)
 end
 
 --returns true if the given bagSlot is the keyring
@@ -50,6 +61,10 @@ end
 
 --returns true if the given bagSlot is purchasable for the given player and false otherwise
 function BagSlotInfo:IsPurchasable(player, bagSlot)
+	if self:IsReagentBag(bagSlot) then
+		return false
+	end
+
 	local purchasedSlots
 	if self:IsCached(player, bagSlot) then
 		if BagnonDB then
@@ -145,6 +160,9 @@ end
 local BAGTYPE_PROFESSION = 0x0008 + 0x0010 + 0x0020 + 0x0040 + 0x0080 + 0x0200 + 0x0400 
 
 function BagSlotInfo:IsTradeBag(player, bagSlot)
+	if self:IsReagentBag(bagSlot) then
+		return true
+	end
 	return bit.band(self:GetBagType(player, bagSlot), BAGTYPE_PROFESSION) > 0
 end
 

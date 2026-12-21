@@ -137,8 +137,13 @@ function BagnonDB:PLAYER_MONEY()
 	self:SaveMoney()
 end
 
+--сумка для реагентов (NOZDOR), если клиент её знает
+local function GetReagentBag()
+	return IsReagentBagSupported and IsReagentBagSupported() and REAGENTBAG_CONTAINER or nil
+end
+
 function BagnonDB:BAG_UPDATE(event, bag)
-	if not(bag == BANK_CONTAINER or bag > NUM_BAG_SLOTS) or self.atBank then
+	if not(bag == BANK_CONTAINER or bag > NUM_BAG_SLOTS) or bag == GetReagentBag() or self.atBank then
 		self:OnBagUpdate(bag)
 	end
 end
@@ -425,6 +430,9 @@ function BagnonDB:OnBagUpdate(bag)
 		for i = 1, NUM_BAG_SLOTS do
 			self:SaveBag(i)
 		end
+	end
+	if GetReagentBag() then
+		self:SaveBag(GetReagentBag())
 	end
 
 	for slot = 1, GetBagSize(bag) do

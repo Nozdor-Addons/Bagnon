@@ -317,8 +317,35 @@ function SavedFrameSettings:IsBagShown(bag)
 end
 
 --get all available bags
+--окну сумок добавляется сумка для реагентов (NOZDOR) сразу за 4-й сумкой: в
+--сохранённых настройках её нет, а дописывать её туда нельзя — без поддержки
+--клиента ячейки нет
 function SavedFrameSettings:GetBags()
-	return self:GetDB().availableBags
+	local bags = self:GetDB().availableBags
+	local reagentBag = Bagnon.BagSlotInfo:GetReagentBag()
+	if not reagentBag or self:GetFrameID() ~= 'inventory' then
+		return bags
+	end
+
+	if self.reagentBagsFrom ~= bags then
+		local withReagentBag = {}
+		local added = false
+		for _, bag in ipairs(bags) do
+			if bag == reagentBag then
+				added = true
+			end
+			table.insert(withReagentBag, bag)
+			if bag == NUM_BAG_SLOTS and not added then
+				table.insert(withReagentBag, reagentBag)
+				added = true
+			end
+		end
+		if not added then
+			table.insert(withReagentBag, reagentBag)
+		end
+		self.reagentBags, self.reagentBagsFrom = withReagentBag, bags
+	end
+	return self.reagentBags
 end
 
 --get all hidden bags

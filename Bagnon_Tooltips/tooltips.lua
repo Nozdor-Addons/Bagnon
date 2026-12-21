@@ -52,6 +52,9 @@ do
 				for bag = 0, NUM_BAG_SLOTS do
 					invCount = invCount + BagnonDB:GetItemCount(link, bag, player)
 				end
+				if REAGENTBAG_CONTAINER then
+					invCount = invCount + BagnonDB:GetItemCount(link, REAGENTBAG_CONTAINER, player)
+				end
 
 				local bankCount = BagnonDB:GetItemCount(link, BANK_CONTAINER, player)
 				for i = 1, NUM_BANKBAGSLOTS do
@@ -74,6 +77,9 @@ local function AddOwners(frame, link)
 			local invCount = BagnonDB:GetItemCount(link, KEYRING_CONTAINER, player)
 			for bag = 0, NUM_BAG_SLOTS do
 				invCount = invCount + BagnonDB:GetItemCount(link, bag, player)
+			end
+			if REAGENTBAG_CONTAINER then
+				invCount = invCount + BagnonDB:GetItemCount(link, REAGENTBAG_CONTAINER, player)
 			end
 
 			local bankCount = BagnonDB:GetItemCount(link, BANK_CONTAINER, player)
